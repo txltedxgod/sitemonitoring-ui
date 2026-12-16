@@ -1,30 +1,33 @@
 <!DOCTYPE html>
-<html lang="ru" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Pulse — Site Monitoring</title>
 <style>
 :root{
-  --accent:#3ddc97; --accent-2:#2bb37a; --accent-soft:rgba(61,220,151,.14);
-  --up:#3ddc97; --up-soft:rgba(61,220,151,.13);
-  --down:#ff5a6a; --down-soft:rgba(255,90,106,.13);
-  --warn:#ff9f43;
+  --up:#e4e4e7; --up-soft:rgba(255,255,255,.10);
+  --down:#71717a; --down-soft:rgba(113,113,122,.16);
+  --warn:#a1a1aa;
   --radius:18px; --radius-sm:12px; --ease:cubic-bezier(.22,1,.36,1);
   --font:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
   --mono:'SF Mono',ui-monospace,'Roboto Mono',Menlo,Consolas,monospace;
 }
 [data-theme="dark"]{
-  --bg:#0b0d11; --bg-2:#11141a; --surface:#151921; --surface-2:#1b2029;
-  --border:rgba(255,255,255,.07); --border-strong:rgba(255,255,255,.13);
-  --text:#f1f4f8; --text-2:#9aa3b2; --text-3:#646d7d;
-  --shadow:0 12px 44px -14px rgba(0,0,0,.7); --track:rgba(255,255,255,.08);
+  --bg:#090a0d; --bg-2:#101217; --surface:#15171e; --surface-2:#1b1d26;
+  --border:rgba(255,255,255,.08); --border-strong:rgba(255,255,255,.16);
+  --text:#f4f4f6; --text-2:#a1a1aa; --text-3:#71717a;
+  --accent:#f4f4f6; --accent-contrast:#090a0d; --accent-soft:rgba(255,255,255,.09);
+  --up:#ffffff; --up-soft:rgba(255,255,255,.11); --down:#71717a; --down-soft:rgba(113,113,122,.18);
+  --shadow:0 12px 40px -14px rgba(0,0,0,.7); --track:rgba(255,255,255,.08);
 }
 [data-theme="light"]{
-  --bg:#f4f6fa; --bg-2:#eaeef4; --surface:#ffffff; --surface-2:#f5f7fb;
-  --border:rgba(15,23,42,.08); --border-strong:rgba(15,23,42,.15);
-  --text:#0f172a; --text-2:#54607a; --text-3:#8b95a8;
-  --shadow:0 12px 40px -18px rgba(15,23,42,.25); --track:rgba(15,23,42,.07);
+  --bg:#f5f6f8; --bg-2:#eceef2; --surface:#ffffff; --surface-2:#f4f5f8;
+  --border:rgba(15,23,42,.08); --border-strong:rgba(15,23,42,.16);
+  --text:#0f172a; --text-2:#52525b; --text-3:#64748b;
+  --accent:#0f172a; --accent-contrast:#ffffff; --accent-soft:rgba(15,23,42,.08);
+  --up:#0f172a; --up-soft:rgba(15,23,42,.09); --down:#64748b; --down-soft:rgba(100,116,139,.18);
+  --shadow:0 12px 36px -18px rgba(15,23,42,.22); --track:rgba(15,23,42,.07);
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
@@ -37,8 +40,8 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   border-right:1px solid var(--border);display:flex;flex-direction:column;gap:6px;transition:background .5s var(--ease)}
 .brand{display:flex;align-items:center;gap:11px;padding:6px 10px 22px}
 .brand-logo{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;
-  background:linear-gradient(135deg,var(--accent),var(--accent-2));box-shadow:0 6px 20px -5px var(--accent)}
-.brand-logo svg{width:21px;height:21px}
+  background:var(--accent);color:var(--accent-contrast)}
+.brand-logo svg{width:21px;height:21px;stroke:var(--accent-contrast)}
 .brand h1{font-size:18px;font-weight:730;letter-spacing:-.02em}
 .brand small{display:block;font-size:11px;color:var(--text-3);font-weight:500;letter-spacing:.02em}
 .nav-item{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:12px;color:var(--text-2);
@@ -47,12 +50,12 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .nav-item:hover{background:var(--surface);color:var(--text)}
 .nav-item.active{background:var(--accent-soft);color:var(--accent)}
 .nav-item.active::before{content:'';position:absolute;left:-18px;top:50%;transform:translateY(-50%);width:3px;height:20px;border-radius:0 3px 3px 0;background:var(--accent)}
-.mode-box{margin-top:auto;padding:13px 14px;border-radius:14px;background:var(--surface);font-size:12.5px;color:var(--text-2);line-height:1.5}
+.mode-box{margin-top:auto;padding:13px 14px;border-radius:14px;background:var(--surface);font-size:12.5px;color:var(--text-2);line-height:1.5;word-break:break-word}
 .mode-box b{color:var(--text)}
 .mode-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:var(--warn);box-shadow:0 0 0 4px color-mix(in srgb,var(--warn) 20%,transparent)}
 .mode-dot.live{background:var(--up);box-shadow:0 0 0 4px var(--up-soft)}
 .main{padding:30px 38px 60px;max-width:1200px;width:100%}
-.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:28px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:28px;flex-wrap:wrap}
 .greeting h2{font-size:25px;font-weight:760;letter-spacing:-.03em}
 .greeting p{color:var(--text-2);font-size:14.5px;margin-top:3px}
 .top-actions{display:flex;align-items:center;gap:10px}
@@ -61,11 +64,11 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .icon-btn:hover{color:var(--text);border-color:var(--border-strong);transform:translateY(-1px)}
 .icon-btn svg{width:19px;height:19px}
 .icon-btn.spin svg{animation:spin .8s linear}
+.lang-btn{font-size:12px;font-weight:700;letter-spacing:.04em}
 @keyframes spin{to{transform:rotate(360deg)}}
 .btn-primary{display:flex;align-items:center;gap:8px;padding:0 18px;height:42px;border-radius:12px;font-size:14px;
-  font-weight:600;color:#06241a;background:linear-gradient(135deg,var(--accent),var(--accent-2));
-  box-shadow:0 8px 22px -8px var(--accent);transition:.2s var(--ease)}
-.btn-primary:hover{transform:translateY(-1px)}.btn-primary:active{transform:scale(.98)}
+  font-weight:600;color:var(--accent-contrast);background:var(--accent);transition:.2s var(--ease)}
+.btn-primary:hover{transform:translateY(-1px);opacity:.9}.btn-primary:active{transform:scale(.98)}
 .btn-primary svg{width:18px;height:18px;stroke-width:2.6}
 .stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:26px}
 .stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;transition:.25s var(--ease)}
@@ -110,7 +113,8 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .mini-btn.danger:hover{color:var(--down);border-color:var(--down)}
 .mini-btn svg{width:16px;height:16px}
 .empty{text-align:center;padding:64px 20px;border:1.6px dashed var(--border-strong);border-radius:var(--radius);color:var(--text-2)}
-.empty .em{font-size:46px;margin-bottom:14px}
+.empty .em{width:54px;height:54px;margin:0 auto 14px;border-radius:14px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent)}
+.empty .em svg{width:26px;height:26px}
 .empty h3{font-size:18px;color:var(--text);font-weight:680;margin-bottom:6px}
 .empty p{font-size:14px;max-width:360px;margin:0 auto 20px}
 .overlay{position:fixed;inset:0;background:rgba(4,6,9,.6);backdrop-filter:blur(6px);display:grid;place-items:center;
@@ -132,17 +136,17 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .btn-ghost{flex:1;height:46px;border-radius:12px;font-size:14px;font-weight:600;color:var(--text-2);
   background:var(--surface-2);border:1px solid var(--border);transition:.2s var(--ease)}
 .btn-ghost:hover{color:var(--text);border-color:var(--border-strong)}
-.btn-save{flex:1.4;height:46px;border-radius:12px;font-size:14px;font-weight:650;color:#06241a;
-  background:linear-gradient(135deg,var(--accent),var(--accent-2));box-shadow:0 8px 22px -8px var(--accent);transition:.2s var(--ease)}
-.btn-save:hover{transform:translateY(-1px)}
+.btn-save{flex:1.4;height:46px;border-radius:12px;font-size:14px;font-weight:650;color:var(--accent-contrast);
+  background:var(--accent);transition:.2s var(--ease)}
+.btn-save:hover{transform:translateY(-1px);opacity:.9}
 .detail-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:18px}
 .mini-stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:17px 19px}
 .mini-stat .l{font-size:12px;color:var(--text-2);font-weight:500}
 .mini-stat .v{font-size:24px;font-weight:740;letter-spacing:-.03em;margin-top:7px}
 .panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px 24px}
 .bars{display:flex;align-items:flex-end;gap:4px;height:150px;padding-top:10px}
-.bars .bar{flex:1;border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,var(--accent),var(--accent-2));min-height:3px;transition:height .5s var(--ease);position:relative}
-.bars .bar.bad{background:linear-gradient(180deg,var(--down),#d63d4d)}
+.bars .bar{flex:1;border-radius:5px 5px 2px 2px;background:var(--accent);min-height:3px;transition:height .5s var(--ease);position:relative}
+.bars .bar.bad{background:var(--down)}
 .back-btn{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:600;color:var(--text-2);margin-bottom:18px;transition:.18s}
 .back-btn:hover{color:var(--text)}.back-btn svg{width:17px;height:17px}
 table{width:100%;border-collapse:collapse;font-size:13.5px}
@@ -166,26 +170,31 @@ td.mono{font-family:var(--mono);font-size:12.5px}
   .site-card{grid-template-columns:auto 1fr auto;gap:12px}
   .site-card .metric,.site-card .spark{display:none}
 }
+@media(prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important}
+  .section{opacity:1;transform:none}
+}
 </style>
 </head>
 <body>
 <div class="app">
   <aside class="sidebar">
     <div class="brand">
-      <div class="brand-logo"><svg viewBox="0 0 24 24" fill="none" stroke="#06241a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4l3 8 4-16 3 8h6"/></svg></div>
-      <div><h1>Pulse</h1><small>SITE MONITORING</small></div>
+      <div class="brand-logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4l3 8 4-16 3 8h6"/></svg></div>
+      <div><h1>Pulse</h1><small id="brandSub">SITE MONITORING</small></div>
     </div>
-    <button class="nav-item active" data-view="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Дашборд</span></button>
-    <button class="nav-item" data-view="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Настройки</span></button>
+    <button class="nav-item active" data-view="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span id="navDashboard">Dashboard</span></button>
+    <button class="nav-item" data-view="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span id="navSettings">Settings</span></button>
     <div class="mode-box" id="modeBox"></div>
   </aside>
   <main class="main">
     <div class="topbar">
-      <div class="greeting"><h2 id="pageTitle">Мониторинг</h2><p id="pageSub">Загрузка…</p></div>
+      <div class="greeting"><h2 id="pageTitle">Monitoring</h2><p id="pageSub">Loading...</p></div>
       <div class="top-actions">
-        <button class="icon-btn" id="refreshBtn" title="Обновить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"/></svg></button>
-        <button class="icon-btn" id="themeBtn" title="Тема"></button>
-        <button class="btn-primary" id="addBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Добавить сайт</button>
+        <button class="icon-btn" id="refreshBtn" title="Refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"/></svg></button>
+        <button class="icon-btn lang-btn" id="langBtn" title="Language">EN</button>
+        <button class="icon-btn" id="themeBtn" title="Theme"></button>
+        <button class="btn-primary" id="addBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span id="addBtnLabel">Add site</span></button>
       </div>
     </div>
     <div id="viewRoot"></div>
@@ -196,14 +205,219 @@ td.mono{font-family:var(--mono);font-size:12.5px}
 <script>
 (() => {
   'use strict';
-  const LS_THEME='pulse.theme', LS_API='pulse.apiBase', LS_DEMO='pulse.demo.v1';
+  const LS_THEME='pulse.theme', LS_LANG='pulse.lang', LS_API='pulse.apiBase', LS_DEMO='pulse.demo.v1';
   const MIN=60000, HOUR=3600000, DAY=86400000;
   let view='dashboard', detailId=null, refreshTimer=null;
   let apiBase=localStorage.getItem(LS_API);
   let autoApi=false;
   if(apiBase===null){ const auto=(typeof location!=='undefined'&&/^https?:$/.test(location.protocol)); apiBase=auto?location.origin:''; autoApi=auto; }
+  const savedLang=localStorage.getItem(LS_LANG);
+  let lang=(savedLang==='en'||savedLang==='uk')?savedLang:'en';
   const root=document.getElementById('viewRoot');
   const live=()=>!!apiBase;
+
+  const I18N={
+    en:{
+      docTitle:'Pulse — Site Monitoring',
+      locale:'en-US',
+      brandSub:'SITE MONITORING',
+      navDashboard:'Dashboard',
+      navSettings:'Settings',
+      refreshTitle:'Refresh',
+      themeTitle:'Toggle theme',
+      langTitle:'Switch language to Ukrainian',
+      langLabel:'EN',
+      addSite:'Add site',
+      monitoring:'Monitoring',
+      loading:'Loading...',
+      connError:'Connection error',
+      errConnectTitle:'Could not connect to API',
+      errConnectDesc:'Check the URL in Settings or switch back to demo mode.',
+      openSettings:'Open settings',
+      liveApi:'Live API',
+      demoMode:'Demo mode',
+      demoModeDesc:'Sample data. Connect an API in Settings.',
+      summary:(total,up,time)=>`${total} sites · ${up} online · updated ${time}`,
+      ms:'ms',
+      totalSites:'Total sites',
+      online:'Online',
+      down:'Down',
+      avgLatency:'Avg latency',
+      sites:'Sites',
+      clickDetails:'click for details',
+      noSitesTitle:'No sites yet',
+      noSitesDesc:'Add your first site to start monitoring uptime.',
+      statusUp:'ONLINE',
+      statusDown:'DOWN',
+      statusPending:'PENDING',
+      uptime24h:'Uptime 24h',
+      uptime7d:'Uptime 7d',
+      uptimeAll:'Uptime all time',
+      avgLatency24h:'Avg latency 24h',
+      recentChecks:'Recent checks',
+      checkNow:'Check now',
+      deleteLabel:'Delete',
+      deleteSite:'Delete site',
+      backToList:'Back to list',
+      responseTime:'Response time',
+      lastChecks:(n)=>`last ${n} checks · ms`,
+      checkHistory:'Check history',
+      colTime:'Time',
+      colStatus:'Status',
+      colHttp:'HTTP',
+      colResponse:'Response',
+      colError:'Error',
+      pillUp:'UP',
+      pillDown:'DOWN',
+      noChecksYet:'No checks yet',
+      settings:'Settings',
+      settingsSub:'Backend connection and appearance',
+      backendUrl:'Backend URL (FastAPI)',
+      backendPlaceholder:'http://localhost:8000 — empty = demo mode',
+      apiErr:'Connection failed. Check URL and CORS.',
+      connect:'Connect',
+      useDemo:'Use demo mode',
+      resetDemo:'Reset demo data',
+      expectedApi:'Expected JSON API',
+      fastapiRoutes:'FastAPI routes',
+      colMethod:'Method',
+      colPath:'Path',
+      colResp:'Response',
+      routeSites:'sites list + checks',
+      routeSite:'site + check history',
+      routeAdd:'add site',
+      routeCheck:'check now',
+      routeDel:'delete',
+      apiNote:'The ready-to-use <b>api.py</b> router and setup guide are in the project README.',
+      newSite:'New site',
+      name:'Name',
+      namePlaceholder:'Main Website',
+      nameErr:'Enter a name',
+      urlLabel:'URL',
+      urlErr:'Enter a valid URL (http:// or https://)',
+      intervalLabel:'Interval (min)',
+      expectedStatusLabel:'Expected status',
+      cancel:'Cancel',
+      add:'Add',
+      checking:'Checking...',
+      checkDone:'Check completed',
+      errPrefix:'Error: ',
+      confirmDeleteTitle:'Delete site?',
+      confirmDeleteBody:(name)=>`"${name}" will be deleted along with all check history. This action cannot be undone.`,
+      siteDeleted:'Site deleted',
+      siteAdded:'Site added',
+      connectedApi:'Connected to API',
+      connectFailed:'Connection failed',
+      demoModeToast:'Demo mode',
+      demoResetToast:'Demo data reset',
+      never:'never',
+      sAgo:n=>`${n}s ago`,
+      mAgo:n=>`${n}m ago`,
+      hAgo:n=>`${n}h ago`,
+      dAgo:n=>`${n}d ago`
+    },
+    uk:{
+      docTitle:'Pulse — Моніторинг сайтів',
+      locale:'uk-UA',
+      brandSub:'МОНІТОРИНГ САЙТІВ',
+      navDashboard:'Дашборд',
+      navSettings:'Налаштування',
+      refreshTitle:'Оновити',
+      themeTitle:'Змінити тему',
+      langTitle:'Перемкнути мову на англійську',
+      langLabel:'UK',
+      addSite:'Додати сайт',
+      monitoring:'Моніторинг',
+      loading:'Завантаження...',
+      connError:'Помилка підключення',
+      errConnectTitle:'Не вдалося підключитися до API',
+      errConnectDesc:'Перевірте URL у Налаштуваннях або поверніться в деморежим.',
+      openSettings:'Відкрити налаштування',
+      liveApi:'Live API',
+      demoMode:'Деморежим',
+      demoModeDesc:'Тестові дані. Підключіть API у Налаштуваннях.',
+      summary:(total,up,time)=>`${total} сайтів · ${up} онлайн · оновлено ${time}`,
+      ms:'мс',
+      totalSites:'Усього сайтів',
+      online:'Онлайн',
+      down:'Недоступні',
+      avgLatency:'Середня затримка',
+      sites:'Сайти',
+      clickDetails:'натисніть для деталей',
+      noSitesTitle:'Ще немає сайтів',
+      noSitesDesc:'Додайте перший сайт, щоб почати моніторинг аптайму.',
+      statusUp:'ОНЛАЙН',
+      statusDown:'ОФЛАЙН',
+      statusPending:'ОЧІКУЄ',
+      uptime24h:'Аптайм 24 год',
+      uptime7d:'Аптайм 7 дн.',
+      uptimeAll:'Аптайм за весь час',
+      avgLatency24h:'Середня затримка 24 год',
+      recentChecks:'Останні перевірки',
+      checkNow:'Перевірити зараз',
+      deleteLabel:'Видалити',
+      deleteSite:'Видалити сайт',
+      backToList:'Назад до списку',
+      responseTime:'Час відповіді',
+      lastChecks:(n)=>`останні ${n} перевірок · мс`,
+      checkHistory:'Історія перевірок',
+      colTime:'Час',
+      colStatus:'Статус',
+      colHttp:'HTTP',
+      colResponse:'Відповідь',
+      colError:'Помилка',
+      pillUp:'UP',
+      pillDown:'DOWN',
+      noChecksYet:'Перевірок ще не було',
+      settings:'Налаштування',
+      settingsSub:'Підключення бекенду та вигляд',
+      backendUrl:'URL бекенду (FastAPI)',
+      backendPlaceholder:'http://localhost:8000 — порожнє = деморежим',
+      apiErr:'Не вдалося підключитися. Перевірте URL і CORS.',
+      connect:'Підключити',
+      useDemo:'Деморежим',
+      resetDemo:'Скинути демодані',
+      expectedApi:'Очікуваний JSON API',
+      fastapiRoutes:'Маршрути FastAPI',
+      colMethod:'Метод',
+      colPath:'Шлях',
+      colResp:'Відповідь',
+      routeSites:'список сайтів + перевірки',
+      routeSite:'сайт + історія перевірок',
+      routeAdd:'додати сайт',
+      routeCheck:'перевірити зараз',
+      routeDel:'видалити',
+      apiNote:'Готовий роутер <b>api.py</b> та інструкція із запуску є в README проєкту.',
+      newSite:'Новий сайт',
+      name:'Назва',
+      namePlaceholder:'Головний сайт',
+      nameErr:'Вкажіть назву',
+      urlLabel:'URL',
+      urlErr:'Вкажіть коректний URL (http:// або https://)',
+      intervalLabel:'Інтервал (хв)',
+      expectedStatusLabel:'Очікуваний код',
+      cancel:'Скасувати',
+      add:'Додати',
+      checking:'Перевірка...',
+      checkDone:'Перевірку завершено',
+      errPrefix:'Помилка: ',
+      confirmDeleteTitle:'Видалити сайт?',
+      confirmDeleteBody:(name)=>`«${name}» буде видалено разом з усією історією перевірок. Цю дію неможливо скасувати.`,
+      siteDeleted:'Сайт видалено',
+      siteAdded:'Сайт додано',
+      connectedApi:'Підключено до API',
+      connectFailed:'Не вдалося підключитися',
+      demoModeToast:'Деморежим',
+      demoResetToast:'Демодані скинуто',
+      never:'ніколи',
+      sAgo:n=>`${n}с тому`,
+      mAgo:n=>`${n}хв тому`,
+      hAgo:n=>`${n}год тому`,
+      dAgo:n=>`${n}дн тому`
+    }
+  };
+
+  const t=()=>I18N[lang]||I18N.en;
 
   /* ---------------- demo store ---------------- */
   function loadDemo(){ try{const r=JSON.parse(localStorage.getItem(LS_DEMO));if(r&&r.length)return r;}catch(e){} return seed(); }
@@ -220,13 +434,12 @@ td.mono{font-family:var(--mono);font-size:12.5px}
     const now=Date.now();
     return defs.map((d,i)=>{
       const checks=[]; const stepMs=d.interval*MIN;
-      // generate 7 days of checks (cap count for perf)
       const total=Math.min(Math.floor(7*DAY/stepMs),600);
       for(let k=total;k>=0;k--){
-        const t=now-k*stepMs;
+        const ts=now-k*stepMs;
         const up=Math.random()<d.rel;
         const rt=up?Math.round(d.base*(0.7+Math.random()*0.8)):0;
-        checks.push({id:checks.length+1,checked_at:new Date(t).toISOString(),is_up:up,
+        checks.push({id:checks.length+1,checked_at:new Date(ts).toISOString(),is_up:up,
           status_code:up?200:(Math.random()<.5?503:0),response_time_ms:rt,
           error:up?null:(Math.random()<.5?'Connection timeout':'HTTP 503 Service Unavailable')});
       }
@@ -282,68 +495,93 @@ td.mono{font-family:var(--mono);font-size:12.5px}
   /* ---------------- helpers ---------------- */
   const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const fmtPct=v=>v==null?'—':v.toFixed(v>=99.95?0:2)+'%';
-  const fmtRt=v=>v==null?'—':v+' мс';
-  function ago(iso){ if(!iso)return 'никогда'; const d=Date.now()-new Date(iso).getTime();
-    if(d<MIN)return Math.max(1,Math.round(d/1000))+' с назад'; if(d<HOUR)return Math.round(d/MIN)+' мин назад';
-    if(d<DAY)return Math.round(d/HOUR)+' ч назад'; return Math.round(d/DAY)+' д назад'; }
-  function fmtTime(iso){return new Date(iso).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});}
+  const fmtRt=v=>v==null?'—':v+' '+t().ms;
+  function ago(iso){ if(!iso)return t().never; const d=Date.now()-new Date(iso).getTime();
+    if(d<MIN)return t().sAgo(Math.max(1,Math.round(d/1000))); if(d<HOUR)return t().mAgo(Math.round(d/MIN));
+    if(d<DAY)return t().hAgo(Math.round(d/HOUR)); return t().dAgo(Math.round(d/DAY)); }
+  function fmtTime(iso){return new Date(iso).toLocaleString(t().locale,{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});}
   function ic(n){const s='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">';
     const p={globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18a15 15 0 0 1 0-18"/>',
       up:'<path d="M20 6 9 17l-5-5"/>',down:'<path d="M18 6 6 18M6 6l12 12"/>',
       clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',bolt:'<path d="M13 2 3 14h7l-1 8 10-12h-7z"/>',
-      play:'<path d="M5 3l14 9-14 9z"/>',trash:'<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>',back:'<path d="M15 18l-6-6 6-6"/>'};
+      play:'<path d="M5 3l14 9-14 9z"/>',trash:'<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>',back:'<path d="M15 18l-6-6 6-6"/>',
+      alert:'<path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+      signal:'<path d="M2 12h4l3 8 4-16 3 8h6"/>'};
     return s+(p[n]||'')+'</svg>';}
+
+  function applyChrome(){
+    const tr=t();
+    document.documentElement.lang=lang;
+    document.title=tr.docTitle;
+    document.getElementById('brandSub').textContent=tr.brandSub;
+    document.getElementById('navDashboard').textContent=tr.navDashboard;
+    document.getElementById('navSettings').textContent=tr.navSettings;
+    document.getElementById('refreshBtn').title=tr.refreshTitle;
+    document.getElementById('themeBtn').title=tr.themeTitle;
+    const lb=document.getElementById('langBtn');
+    lb.textContent=tr.langLabel;
+    lb.title=tr.langTitle;
+    document.getElementById('addBtnLabel').textContent=tr.addSite;
+  }
 
   /* ---------------- render ---------------- */
   async function render(){
+    const tr=t();
+    applyChrome();
     document.getElementById('refreshBtn').classList.add('spin');
     setTimeout(()=>document.getElementById('refreshBtn').classList.remove('spin'),800);
     try{
       if(view==='settings'){ renderSettings(); return; }
       if(view==='detail'){ await renderDetail(); return; }
       await renderDashboard();
-    }catch(e){ root.innerHTML=`<div class="empty"><div class="em">⚠️</div><h3>Не удалось подключиться к API</h3><p>${esc(e.message)}. Проверь URL в Настройках или вернись в демо-режим.</p><button class="btn-primary" style="margin:0 auto" onclick="Pulse.go('settings')">Открыть настройки</button></div>`;
-      document.getElementById('pageSub').textContent='Ошибка подключения'; }
+    }catch(e){
+      root.innerHTML=`<div class="empty"><div class="em">${ic('alert')}</div><h3>${tr.errConnectTitle}</h3><p>${esc(e.message)}. ${tr.errConnectDesc}</p><button class="btn-primary" style="margin:0 auto" onclick="Pulse.go('settings')">${tr.openSettings}</button></div>`;
+      document.getElementById('pageSub').textContent=tr.connError;
+    }
     renderMode();
   }
 
   function renderMode(){
+    const tr=t();
     const box=document.getElementById('modeBox');
     box.innerHTML = live()
-      ? `<span class="mode-dot live"></span><b>Live API</b><br>${esc(apiBase)}`
-      : `<span class="mode-dot"></span><b>Демо-режим</b><br>Моковые данные. Подключи API в Настройках.`;
+      ? `<span class="mode-dot live"></span><b>${tr.liveApi}</b><br>${esc(apiBase)}`
+      : `<span class="mode-dot"></span><b>${tr.demoMode}</b><br>${tr.demoModeDesc}`;
   }
 
   async function renderDashboard(){
+    const tr=t();
     const sites=await getSites();
-    document.getElementById('pageTitle').textContent='Мониторинг';
+    document.getElementById('pageTitle').textContent=tr.monitoring;
     const up=sites.filter(s=>s.current_status==='up').length;
     const down=sites.filter(s=>s.current_status==='down').length;
     const rts=sites.map(s=>avgRt(s,DAY)).filter(v=>v!=null);
     const avg=rts.length?Math.round(rts.reduce((a,b)=>a+b,0)/rts.length):null;
-    document.getElementById('pageSub').textContent=`${sites.length} сайтов · ${up} онлайн · обновлено ${new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}`;
+    const updated=new Date().toLocaleTimeString(tr.locale,{hour:'2-digit',minute:'2-digit'});
+    document.getElementById('pageSub').textContent=tr.summary(sites.length,up,updated);
     let html=`<div class="stat-row">
-      <div class="stat"><div class="stat-label">${ic('globe')}Всего сайтов</div><div class="stat-value">${sites.length}</div></div>
-      <div class="stat"><div class="stat-label">${ic('up')}Онлайн</div><div class="stat-value up">${up}</div></div>
-      <div class="stat"><div class="stat-label">${ic('down')}Недоступны</div><div class="stat-value ${down?'down':''}">${down}</div></div>
-      <div class="stat"><div class="stat-label">${ic('bolt')}Ср. ответ</div><div class="stat-value">${avg==null?'—':avg}<small> мс</small></div></div>
+      <div class="stat"><div class="stat-label">${ic('globe')}${tr.totalSites}</div><div class="stat-value">${sites.length}</div></div>
+      <div class="stat"><div class="stat-label">${ic('up')}${tr.online}</div><div class="stat-value up">${up}</div></div>
+      <div class="stat"><div class="stat-label">${ic('down')}${tr.down}</div><div class="stat-value ${down?'down':''}">${down}</div></div>
+      <div class="stat"><div class="stat-label">${ic('bolt')}${tr.avgLatency}</div><div class="stat-value">${avg==null?'—':avg}<small> ${tr.ms}</small></div></div>
     </div>`;
-    html+=`<div class="section"><div class="section-head"><h3>Сайты</h3><span>кликни для деталей</span></div>`;
+    html+=`<div class="section"><div class="section-head"><h3>${tr.sites}</h3><span>${tr.clickDetails}</span></div>`;
     if(!sites.length){
-      html+=`<div class="empty"><div class="em">📡</div><h3>Нет сайтов</h3><p>Добавь первый сайт для мониторинга доступности.</p><button class="btn-primary" style="margin:0 auto" onclick="Pulse.openAdd()">+ Добавить сайт</button></div>`;
+      html+=`<div class="empty"><div class="em">${ic('signal')}</div><h3>${tr.noSitesTitle}</h3><p>${tr.noSitesDesc}</p><button class="btn-primary" style="margin:0 auto" onclick="Pulse.openAdd()">+ ${tr.addSite}</button></div>`;
     }else{
       html+=`<div class="site-list">`;
       sites.forEach(s=>{
-        const u24=uptime(s,DAY), rt=avgRt(s,DAY), st=s.current_status||'pending';
+        const u24=uptime(s,DAY), st=s.current_status||'pending';
+        const stLabel=st==='up'?tr.statusUp:st==='down'?tr.statusDown:tr.statusPending;
         const sp=recentChecks(s,24).map(c=>{const h=c.is_up?Math.min(100,Math.max(12,(c.response_time_ms||0)/4)):100;return `<i class="${c.is_up?'':'bad'}" style="height:${h}%"></i>`;}).join('')||'<i style="height:8%"></i>';
         html+=`<div class="site-card" onclick="Pulse.openDetail(${s.id})">
           <div class="status-dot ${st}"></div>
-          <div class="site-info"><div class="name">${esc(s.name)} <span class="pill ${st}">${st==='up'?'ONLINE':st==='down'?'DOWN':'PENDING'}</span></div><div class="url">${esc(s.url)}</div></div>
-          <div class="metric"><div class="l">Uptime 24ч</div><div class="v">${fmtPct(u24)}</div></div>
-          <div class="spark" title="Последние проверки">${sp}</div>
+          <div class="site-info"><div class="name">${esc(s.name)} <span class="pill ${st}">${stLabel}</span></div><div class="url">${esc(s.url)}</div></div>
+          <div class="metric"><div class="l">${tr.uptime24h}</div><div class="v">${fmtPct(u24)}</div></div>
+          <div class="spark" title="${tr.recentChecks}">${sp}</div>
           <div class="row-actions">
-            <button class="mini-btn" title="Проверить сейчас" onclick="event.stopPropagation();Pulse.checkNow(${s.id})">${ic('play')}</button>
-            <button class="mini-btn danger" title="Удалить" onclick="event.stopPropagation();Pulse.confirmDelete(${s.id},'${esc(s.name)}')">${ic('trash')}</button>
+            <button class="mini-btn" title="${tr.checkNow}" onclick="event.stopPropagation();Pulse.checkNow(${s.id})">${ic('play')}</button>
+            <button class="mini-btn danger" title="${tr.deleteLabel}" onclick="event.stopPropagation();Pulse.confirmDelete(${s.id},'${esc(s.name)}')">${ic('trash')}</button>
           </div>
         </div>`;
       });
@@ -354,75 +592,79 @@ td.mono{font-family:var(--mono);font-size:12.5px}
   }
 
   async function renderDetail(){
+    const tr=t();
     const s=await getSite(detailId);
     if(!s){ view='dashboard'; return renderDashboard(); }
     const st=s.current_status||'pending';
+    const stLabel=st==='up'?tr.statusUp:st==='down'?tr.statusDown:tr.statusPending;
     document.getElementById('pageTitle').textContent=s.name;
     document.getElementById('pageSub').textContent=s.url;
-    let html=`<button class="back-btn" onclick="Pulse.go('dashboard')">${ic('back')} К списку</button>`;
-    html+=`<div class="section"><div class="section-head"><h3><span class="pill ${st}">${st==='up'?'ONLINE':st==='down'?'DOWN':'PENDING'}</span> &nbsp;${esc(s.name)}</h3>
-      <button class="btn-primary" onclick="Pulse.checkNow(${s.id})">${ic('play')} Проверить сейчас</button></div>
+    let html=`<button class="back-btn" onclick="Pulse.go('dashboard')">${ic('back')} ${tr.backToList}</button>`;
+    html+=`<div class="section"><div class="section-head"><h3><span class="pill ${st}">${stLabel}</span> &nbsp;${esc(s.name)}</h3>
+      <button class="btn-primary" onclick="Pulse.checkNow(${s.id})">${ic('play')} ${tr.checkNow}</button></div>
       <div class="detail-grid">
-        <div class="mini-stat"><div class="l">Uptime 24 ч</div><div class="v">${fmtPct(uptime(s,DAY))}</div></div>
-        <div class="mini-stat"><div class="l">Uptime 7 дней</div><div class="v">${fmtPct(uptime(s,7*DAY))}</div></div>
-        <div class="mini-stat"><div class="l">Uptime всё время</div><div class="v">${fmtPct(uptime(s,0))}</div></div>
-        <div class="mini-stat"><div class="l">Ср. ответ 24ч</div><div class="v">${fmtRt(avgRt(s,DAY))}</div></div>
+        <div class="mini-stat"><div class="l">${tr.uptime24h}</div><div class="v">${fmtPct(uptime(s,DAY))}</div></div>
+        <div class="mini-stat"><div class="l">${tr.uptime7d}</div><div class="v">${fmtPct(uptime(s,7*DAY))}</div></div>
+        <div class="mini-stat"><div class="l">${tr.uptimeAll}</div><div class="v">${fmtPct(uptime(s,0))}</div></div>
+        <div class="mini-stat"><div class="l">${tr.avgLatency24h}</div><div class="v">${fmtRt(avgRt(s,DAY))}</div></div>
       </div></div>`;
     const last=recentChecks(s,40);
     const maxRt=Math.max(...last.map(c=>c.response_time_ms||0),1);
-    html+=`<div class="section"><div class="section-head"><h3>Время ответа</h3><span>последние ${last.length} проверок · мс</span></div><div class="panel"><div class="bars">`;
+    html+=`<div class="section"><div class="section-head"><h3>${tr.responseTime}</h3><span>${tr.lastChecks(last.length)}</span></div><div class="panel"><div class="bars">`;
     last.forEach(c=>{const h=c.is_up?Math.max(3,(c.response_time_ms/maxRt)*100):100;
-      html+=`<div class="bar ${c.is_up?'':'bad'}" style="height:${h}%" title="${fmtTime(c.checked_at)} — ${c.is_up?c.response_time_ms+' мс':'DOWN'}"></div>`;});
+      html+=`<div class="bar ${c.is_up?'':'bad'}" style="height:${h}%" title="${fmtTime(c.checked_at)} — ${c.is_up?c.response_time_ms+' '+tr.ms:tr.pillDown}"></div>`;});
     html+=`</div></div></div>`;
-    html+=`<div class="section"><div class="section-head"><h3>История проверок</h3></div><div class="panel"><table><thead><tr><th>Время</th><th>Статус</th><th>HTTP</th><th>Ответ</th><th>Ошибка</th></tr></thead><tbody>`;
+    html+=`<div class="section"><div class="section-head"><h3>${tr.checkHistory}</h3></div><div class="panel"><table><thead><tr><th>${tr.colTime}</th><th>${tr.colStatus}</th><th>${tr.colHttp}</th><th>${tr.colResponse}</th><th>${tr.colError}</th></tr></thead><tbody>`;
     [...recentChecks(s,12)].reverse().forEach(c=>{
-      html+=`<tr><td class="mono">${fmtTime(c.checked_at)}</td><td><span class="pill ${c.is_up?'up':'down'}">${c.is_up?'UP':'DOWN'}</span></td><td class="mono">${c.status_code||'—'}</td><td class="mono">${c.is_up?c.response_time_ms+' мс':'—'}</td><td>${esc(c.error)||'—'}</td></tr>`;});
-    if(!s.checks.length) html+=`<tr><td colspan="5" style="text-align:center;padding:24px">Пока нет проверок</td></tr>`;
+      html+=`<tr><td class="mono">${fmtTime(c.checked_at)}</td><td><span class="pill ${c.is_up?'up':'down'}">${c.is_up?tr.pillUp:tr.pillDown}</span></td><td class="mono">${c.status_code||'—'}</td><td class="mono">${c.is_up?c.response_time_ms+' '+tr.ms:'—'}</td><td>${esc(c.error)||'—'}</td></tr>`;});
+    if(!s.checks.length) html+=`<tr><td colspan="5" style="text-align:center;padding:24px">${tr.noChecksYet}</td></tr>`;
     html+=`</tbody></table></div></div>`;
-    html+=`<div class="section"><button class="mini-btn danger" style="width:auto;padding:0 16px;height:42px;gap:8px;display:flex;align-items:center" onclick="Pulse.confirmDelete(${s.id},'${esc(s.name)}')">${ic('trash')} Удалить сайт</button></div>`;
+    html+=`<div class="section"><button class="mini-btn danger" style="width:auto;padding:0 16px;height:42px;gap:8px;display:flex;align-items:center" onclick="Pulse.confirmDelete(${s.id},'${esc(s.name)}')">${ic('trash')} ${tr.deleteSite}</button></div>`;
     root.innerHTML=html;
   }
 
   function renderSettings(){
-    document.getElementById('pageTitle').textContent='Настройки';
-    document.getElementById('pageSub').textContent='Подключение к бэкенду и внешний вид';
+    const tr=t();
+    document.getElementById('pageTitle').textContent=tr.settings;
+    document.getElementById('pageSub').textContent=tr.settingsSub;
     root.innerHTML=`<div class="section"><div class="panel">
-      <div class="field"><label>URL бэкенда (FastAPI)</label>
-        <input id="apiInput" placeholder="https://localhost:8000  —  пусто = демо-режим" value="${esc(apiBase)}">
-        <div class="err-msg" id="apiErr">Не удалось подключиться. Проверь URL и CORS.</div></div>
+      <div class="field"><label>${tr.backendUrl}</label>
+        <input id="apiInput" placeholder="${tr.backendPlaceholder}" value="${esc(apiBase)}">
+        <div class="err-msg" id="apiErr">${tr.apiErr}</div></div>
       <div style="display:flex;gap:10px;flex-wrap:wrap">
-        <button class="btn-save" style="flex:none;padding:0 20px" onclick="Pulse.saveApi()">Подключить</button>
-        <button class="btn-ghost" style="flex:none;padding:0 20px" onclick="Pulse.useDemo()">Вернуться в демо</button>
-        <button class="btn-ghost" style="flex:none;padding:0 20px" onclick="Pulse.resetDemo()">Сбросить демо-данные</button>
+        <button class="btn-save" style="flex:none;padding:0 20px" onclick="Pulse.saveApi()">${tr.connect}</button>
+        <button class="btn-ghost" style="flex:none;padding:0 20px" onclick="Pulse.useDemo()">${tr.useDemo}</button>
+        <button class="btn-ghost" style="flex:none;padding:0 20px" onclick="Pulse.resetDemo()">${tr.resetDemo}</button>
       </div></div></div>
-      <div class="section"><div class="section-head"><h3>Ожидаемый JSON API</h3><span>добавь эти роуты в FastAPI</span></div>
-      <div class="panel"><table><thead><tr><th>Метод</th><th>Путь</th><th>Ответ</th></tr></thead><tbody>
-        <tr><td class="mono">GET</td><td class="mono">/api/sites</td><td>список сайтов + checks</td></tr>
-        <tr><td class="mono">GET</td><td class="mono">/api/sites/{id}</td><td>сайт + история проверок</td></tr>
-        <tr><td class="mono">POST</td><td class="mono">/api/sites</td><td>добавить сайт</td></tr>
-        <tr><td class="mono">POST</td><td class="mono">/api/sites/{id}/check-now</td><td>проверить сейчас</td></tr>
-        <tr><td class="mono">DELETE</td><td class="mono">/api/sites/{id}</td><td>удалить</td></tr>
+      <div class="section"><div class="section-head"><h3>${tr.expectedApi}</h3><span>${tr.fastapiRoutes}</span></div>
+      <div class="panel"><table><thead><tr><th>${tr.colMethod}</th><th>${tr.colPath}</th><th>${tr.colResp}</th></tr></thead><tbody>
+        <tr><td class="mono">GET</td><td class="mono">/api/sites</td><td>${tr.routeSites}</td></tr>
+        <tr><td class="mono">GET</td><td class="mono">/api/sites/{id}</td><td>${tr.routeSite}</td></tr>
+        <tr><td class="mono">POST</td><td class="mono">/api/sites</td><td>${tr.routeAdd}</td></tr>
+        <tr><td class="mono">POST</td><td class="mono">/api/sites/{id}/check-now</td><td>${tr.routeCheck}</td></tr>
+        <tr><td class="mono">DELETE</td><td class="mono">/api/sites/{id}</td><td>${tr.routeDel}</td></tr>
       </tbody></table></div>
-      <p style="color:var(--text-3);font-size:13px;margin-top:12px">Готовый роутер <b>api.py</b> и инструкция — в README проекта.</p></div>`;
+      <p style="color:var(--text-3);font-size:13px;margin-top:12px">${tr.apiNote}</p></div>`;
     renderMode();
   }
 
   /* ---------------- modal ---------------- */
   function openAdd(){
-    document.getElementById('modal').innerHTML=`<h3>Новый сайт</h3>
-      <div class="field"><label>Название</label><input id="fName" placeholder="Main Website"><div class="err-msg" id="nameErr">Введи название</div></div>
-      <div class="field"><label>URL</label><input id="fUrl" placeholder="https://example.com"><div class="err-msg" id="urlErr">Укажи корректный URL (http:// или https://)</div></div>
+    const tr=t();
+    document.getElementById('modal').innerHTML=`<h3>${tr.newSite}</h3>
+      <div class="field"><label>${tr.name}</label><input id="fName" placeholder="${tr.namePlaceholder}"><div class="err-msg" id="nameErr">${tr.nameErr}</div></div>
+      <div class="field"><label>${tr.urlLabel}</label><input id="fUrl" placeholder="https://example.com"><div class="err-msg" id="urlErr">${tr.urlErr}</div></div>
       <div class="field-row">
-        <div class="field"><label>Интервал (мин)</label><input id="fInt" type="number" min="1" value="5"></div>
-        <div class="field"><label>Ожидаемый код</label><input id="fCode" type="number" value="200"></div>
+        <div class="field"><label>${tr.intervalLabel}</label><input id="fInt" type="number" min="1" value="5"></div>
+        <div class="field"><label>${tr.expectedStatusLabel}</label><input id="fCode" type="number" value="200"></div>
       </div>
-      <div class="modal-foot"><button class="btn-ghost" onclick="Pulse.closeModal()">Отмена</button><button class="btn-save" onclick="Pulse.saveSite()">Добавить</button></div>`;
+      <div class="modal-foot"><button class="btn-ghost" onclick="Pulse.closeModal()">${tr.cancel}</button><button class="btn-save" onclick="Pulse.saveSite()">${tr.add}</button></div>`;
     document.getElementById('overlay').classList.add('show');
     setTimeout(()=>document.getElementById('fName').focus(),120);
   }
 
-  function toast(msg,err){const t=document.getElementById('toast');document.getElementById('toastMsg').textContent=msg;
-    t.classList.toggle('err',!!err);t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2600);}
+  function toast(msg,err){const el=document.getElementById('toast');document.getElementById('toastMsg').textContent=msg;
+    el.classList.toggle('err',!!err);el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),2600);}
 
   /* ---------------- public ---------------- */
   window.Pulse={
@@ -430,14 +672,16 @@ td.mono{font-family:var(--mono);font-size:12.5px}
     openDetail(id){detailId=id;view='detail';document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));render();},
     openAdd(){openAdd();},
     closeModal(){document.getElementById('overlay').classList.remove('show');},
-    async checkNow(id){toast('Проверяю…');try{await checkNow(id);await render();toast('Проверка выполнена ✓');}catch(e){toast('Ошибка: '+e.message,true);}},
+    async checkNow(id){const tr=t();toast(tr.checking);try{await checkNow(id);await render();toast(tr.checkDone);}catch(e){toast(tr.errPrefix+e.message,true);}},
     confirmDelete(id,name){
-      document.getElementById('modal').innerHTML=`<h3>Удалить сайт?</h3><p style="color:var(--text-2);font-size:14.5px;line-height:1.5;margin-bottom:8px">«${esc(name)}» будет удалён вместе со всей историей проверок. Действие необратимо.</p>
-        <div class="modal-foot"><button class="btn-ghost" onclick="Pulse.closeModal()">Отмена</button><button class="btn-save" style="background:linear-gradient(135deg,var(--down),#d63d4d);color:#fff;box-shadow:none" onclick="Pulse.doDelete(${id})">Удалить</button></div>`;
+      const tr=t();
+      document.getElementById('modal').innerHTML=`<h3>${tr.confirmDeleteTitle}</h3><p style="color:var(--text-2);font-size:14.5px;line-height:1.5;margin-bottom:8px">${tr.confirmDeleteBody(esc(name))}</p>
+        <div class="modal-foot"><button class="btn-ghost" onclick="Pulse.closeModal()">${tr.cancel}</button><button class="btn-save" style="background:var(--down);color:#ffffff" onclick="Pulse.doDelete(${id})">${tr.deleteLabel}</button></div>`;
       document.getElementById('overlay').classList.add('show');
     },
-    async doDelete(id){try{await delSite(id);this.closeModal();view='dashboard';detailId=null;document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active',n.dataset.view==='dashboard'));await render();toast('Сайт удалён');}catch(e){toast('Ошибка: '+e.message,true);}},
+    async doDelete(id){const tr=t();try{await delSite(id);this.closeModal();view='dashboard';detailId=null;document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active',n.dataset.view==='dashboard'));await render();toast(tr.siteDeleted);}catch(e){toast(tr.errPrefix+e.message,true);}},
     async saveSite(){
+      const tr=t();
       const name=document.getElementById('fName').value.trim();
       const url=document.getElementById('fUrl').value.trim();
       const intv=parseInt(document.getElementById('fInt').value)||5;
@@ -446,18 +690,20 @@ td.mono{font-family:var(--mono);font-size:12.5px}
       if(!name){document.getElementById('fName').classList.add('err');document.getElementById('nameErr').classList.add('show');ok=false;}
       if(!/^https?:\/\/.+/i.test(url)){document.getElementById('fUrl').classList.add('err');document.getElementById('urlErr').classList.add('show');ok=false;}
       if(!ok)return;
-      try{await addSite({name,url,interval_minutes:intv,expected_status:code});this.closeModal();await render();toast('Сайт добавлен 📡');}catch(e){toast('Ошибка: '+e.message,true);}
+      try{await addSite({name,url,interval_minutes:intv,expected_status:code});this.closeModal();await render();toast(tr.siteAdded);}catch(e){toast(tr.errPrefix+e.message,true);}
     },
     async saveApi(){
+      const tr=t();
       const v=document.getElementById('apiInput').value.trim();
       if(!v){this.useDemo();return;}
       try{ const r=await fetch(v.replace(/\/$/,'')+'/api/sites'); if(!r.ok)throw new Error('HTTP '+r.status);
-        apiBase=v;localStorage.setItem(LS_API,v);toast('Подключено к API ✓');this.go('dashboard');
-      }catch(e){document.getElementById('apiInput').classList.add('err');document.getElementById('apiErr').classList.add('show');toast('Не удалось подключиться',true);}
+        apiBase=v;localStorage.setItem(LS_API,v);toast(tr.connectedApi);this.go('dashboard');
+      }catch(e){document.getElementById('apiInput').classList.add('err');document.getElementById('apiErr').classList.add('show');toast(tr.connectFailed,true);}
     },
-    useDemo(){apiBase='';localStorage.setItem(LS_API,'');toast('Демо-режим');this.go('dashboard');},
-    resetDemo(){localStorage.removeItem(LS_DEMO);toast('Демо-данные сброшены');render();},
-    setTheme(t){document.documentElement.setAttribute('data-theme',t);localStorage.setItem(LS_THEME,t);updateThemeBtn();},
+    useDemo(){apiBase='';localStorage.setItem(LS_API,'');toast(t().demoModeToast);this.go('dashboard');},
+    resetDemo(){localStorage.removeItem(LS_DEMO);toast(t().demoResetToast);render();},
+    setTheme(th){const norm=th==='dark'?'dark':'light';document.documentElement.setAttribute('data-theme',norm);localStorage.setItem(LS_THEME,norm);updateThemeBtn();},
+    setLang(l){lang=(l==='uk')?'uk':'en';localStorage.setItem(LS_LANG,lang);render();},
     refresh(){render();}
   };
 
@@ -470,13 +716,16 @@ td.mono{font-family:var(--mono);font-size:12.5px}
 
   /* init */
   document.getElementById('themeBtn').onclick=()=>Pulse.setTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark');
+  document.getElementById('langBtn').onclick=()=>Pulse.setLang(lang==='en'?'uk':'en');
   document.getElementById('addBtn').onclick=()=>Pulse.openAdd();
   document.getElementById('refreshBtn').onclick=()=>Pulse.refresh();
   document.getElementById('overlay').onclick=e=>{if(e.target.id==='overlay')Pulse.closeModal();};
   document.addEventListener('keydown',e=>{if(e.key==='Escape')Pulse.closeModal();});
   document.querySelectorAll('.nav-item').forEach(n=>n.onclick=()=>Pulse.go(n.dataset.view));
-  document.documentElement.setAttribute('data-theme',localStorage.getItem(LS_THEME)||'dark');
+  const savedTheme=localStorage.getItem(LS_THEME);
+  document.documentElement.setAttribute('data-theme',(savedTheme==='dark'||savedTheme==='light')?savedTheme:'light');
   updateThemeBtn();
+  applyChrome();
   render();
   refreshTimer=setInterval(()=>{if(view!=='settings')render();},30000);
 })();
