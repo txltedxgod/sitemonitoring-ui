@@ -1,41 +1,71 @@
-# Pulse — Site Monitoring
+# sitemonitoring-ui
 
 [English](README.md) · [Українська](README.uk.md)
 
+[![CI](https://github.com/txltedxgod/sitemonitoring-ui/actions/workflows/ci.yml/badge.svg)](https://github.com/txltedxgod/sitemonitoring-ui/actions/workflows/ci.yml)
+![License: MIT](https://img.shields.io/badge/License-MIT-3DA639.svg)
+
 A full-stack site uptime monitoring service built with an async **FastAPI** backend (APScheduler, SQLAlchemy 2.0, SQLite, httpx) and a single-file **Pulse** web dashboard (`app/static/pulse.html`).
 
-## Features
+## Highlights
 
-- **Dashboard**: Total sites, online/down counters, 24h uptime, and inline response-time sparklines.
-- **Site details**: 24h / 7d / all-time uptime, latency bar chart, and check history table.
-- **Background scheduler**: Periodic checks via APScheduler with Telegram alerts on status changes.
-- **Localization & themes**: Built-in English/Ukrainian UI switcher and light-default/dark theme toggle persisted in `localStorage` across both Pulse (`/ui`, `docs/index.html`) and classic (`/`) views.
-- **Standalone demo mode**: Opening `app/static/pulse.html` or `docs/index.html` directly runs with local demo data when no backend is configured.
+- **Focused HTML codebase** — structured around `.ruff_cache/ (0.17.5, CACHEDIR.TAG)`.
+- **Automated verification** — includes local checks and GitHub Actions CI.
+- **HTTP API** — exposes `8` documented route(s) including `GET /sites`.
+
+---
+
+## Architecture
+
+```mermaid
+flowchart LR
+    CLI[Client / HTTP] --> API[FastAPI / App Entrypoint]
+    API --> SVC[Core Logic & Storage]
+```
+
+## Project layout
+
+```text
+.ruff_cache/ (0.17.5, CACHEDIR.TAG)
+Dockerfile
+PULSE_UI.md
+app/ (__init__.py, api.py, config.py, database.py...)
+data/
+docker-compose.yml
+docs/ (index.html)
+pyproject.toml
+requirements-dev.txt
+requirements.txt
+tests/ (test_pulse_api_and_views.py)
+```
 
 ## Quick start
 
-Requires Python 3.11+.
-
 ```bash
-cp .env.example .env
-python -m venv .venv
 pip install -r requirements.txt
-uvicorn app.main:app --reload
+uvicorn app.main:app --host 0.0.0.0 --port 8000
 ```
 
-Open `http://localhost:8000/ui` for the Pulse dashboard, `http://localhost:8000/` for the classic server-rendered dashboard, or `http://localhost:8000/docs` for Swagger/OpenAPI.
-
-Or with Docker Compose:
+### Docker Compose
 
 ```bash
-cp .env.example .env
 docker compose up --build
 ```
+
+## API endpoints
+
+- `GET /sites`
+- `GET /sites/{site_id}`
+- `POST /sites`
+- `POST /sites/{site_id}/check-now`
+- `DELETE /sites/{site_id}`
+- `GET /health`
+- `GET /ui`
+- `GET /`
 
 ## Testing
 
 ```bash
-pip install -r requirements-dev.txt
 ruff check .
 pytest -v tests/
 ```

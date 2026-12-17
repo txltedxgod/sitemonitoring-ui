@@ -1,41 +1,71 @@
-# Pulse — Моніторинг сайтів
+# sitemonitoring-ui
 
 [English](README.md) · [Українська](README.uk.md)
 
+[![CI](https://github.com/txltedxgod/sitemonitoring-ui/actions/workflows/ci.yml/badge.svg)](https://github.com/txltedxgod/sitemonitoring-ui/actions/workflows/ci.yml)
+![License: MIT](https://img.shields.io/badge/License-MIT-3DA639.svg)
+
 Сервіс моніторингу доступності сайтів з асинхронним бекендом на **FastAPI** (APScheduler, SQLAlchemy 2.0, SQLite, httpx) та однофайловим вебдашбордом **Pulse** (`app/static/pulse.html`).
 
-## Можливості
+## Ключові особливості
 
-- **Дашборд**: Загальна кількість сайтів, статуси онлайн/недоступний, аптайм за 24 години та графіки часу відповіді.
-- **Деталі сайту**: Аптайм за 24 год / 7 дн. / весь час, діаграма затримки та історія перевірок.
-- **Фоновий планувальник**: Періодичні перевірки через APScheduler і сповіщення в Telegram при зміні статусу.
-- **Локалізація та теми**: Вбудований перемикач мови (EN/UK) і світла тема за замовчуванням із перемикачем темної теми (`localStorage`) у Pulse (`/ui`, `docs/index.html`) та класичному дашборді (`/`).
-- **Автономний деморежим**: Відкриття `app/static/pulse.html` або `docs/index.html` напряму працює з локальними демоданими без бекенду.
+- **Чітка структура на HTML** — основні компоненти зосереджені в `.ruff_cache/ (0.17.5, CACHEDIR.TAG)`.
+- **Автоматична перевірка** — локальні тести та GitHub Actions CI.
+- **HTTP API** — надає `8` маршрутів, зокрема `GET /sites`.
 
-## Швидкий запуск
+---
 
-Потрібен Python 3.11+.
+## Архітектура
 
-```bash
-cp .env.example .env
-python -m venv .venv
-pip install -r requirements.txt
-uvicorn app.main:app --reload
+```mermaid
+flowchart LR
+    CLI[Клієнт / HTTP] --> API[FastAPI / Точка входу]
+    API --> SVC[Основна логіка та сховище]
 ```
 
-Відкрийте `http://localhost:8000/ui` для дашборду Pulse, `http://localhost:8000/` для класичного дашборду або `http://localhost:8000/docs` для Swagger/OpenAPI.
+## Структура проєкту
 
-Або через Docker Compose:
+```text
+.ruff_cache/ (0.17.5, CACHEDIR.TAG)
+Dockerfile
+PULSE_UI.md
+app/ (__init__.py, api.py, config.py, database.py...)
+data/
+docker-compose.yml
+docs/ (index.html)
+pyproject.toml
+requirements-dev.txt
+requirements.txt
+tests/ (test_pulse_api_and_views.py)
+```
+
+## Швидкий старт
 
 ```bash
-cp .env.example .env
+pip install -r requirements.txt
+uvicorn app.main:app --host 0.0.0.0 --port 8000
+```
+
+### Docker Compose
+
+```bash
 docker compose up --build
 ```
+
+## Ендпоїнти API
+
+- `GET /sites`
+- `GET /sites/{site_id}`
+- `POST /sites`
+- `POST /sites/{site_id}/check-now`
+- `DELETE /sites/{site_id}`
+- `GET /health`
+- `GET /ui`
+- `GET /`
 
 ## Тестування
 
 ```bash
-pip install -r requirements-dev.txt
 ruff check .
 pytest -v tests/
 ```
